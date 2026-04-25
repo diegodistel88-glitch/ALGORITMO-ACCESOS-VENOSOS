@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Acceso Venoso Dinámico | ADIVAS + Vesicantes | Algoritmo en Vivo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
+            background: #eef2f7;
+            padding: 20px 16px 40px;
+            color: #1a2c3e;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header */
+        .header {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #134b64, #2a7f6e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .badge-norm {
+            display: inline-block;
+            background: #d9e9f0;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        /* layout dual column flexible */
+        .grid-2cols {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .panel-form {
+            flex: 1.2;
+            min-width: 280px;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 22px 24px;
+            transition: all 0.2s;
+        }
+        .panel-result {
+            flex: 1;
+            min-width: 290px;
+            background: linear-gradient(125deg, #ffffff 0%, #fef7e8 100%);
+            border-radius: 40px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            padding: 22px 24px;
+            border-left: 6px solid #2c7da0;
+            backdrop-filter: blur(2px);
+        }
+
+        /* form styles */
+        .form-group {
+            margin-bottom: 24px;
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #1f5e7a;
+        }
+        select, .range-row {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 28px;
+            border: 1.5px solid #cfdfe8;
+            background: #fefefe;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        select {
+            background-color: white;
+        }
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #f9fcff;
+        }
+        input[type="range"] {
+            flex: 2;
+            min-width: 140px;
+            height: 5px;
+            border-radius: 10px;
+        }
+        .range-value {
+            background: #2c7da0;
+            color: white;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            min-width: 45px;
+            text-align: center;
+        }
+        .adivas-score-card {
+            background: #e4f0f5;
+            border-radius: 28px;
+            padding: 12px 18px;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .big-score {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #0f5b63;
+            line-height: 1;
+        }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 6px;
+        }
+        .checkbox-group label {
+            font-weight: normal;
+            gap: 6px;
+            background: #f1f6fa;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+
+        /* resultado principal */
+        .device-block {
+            background: #ffffffdd;
+            border-radius: 32px;
+            padding: 18px 20px;
+            margin: 18px 0;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.03);
+            border: 1px solid #fbdd9f;
+        }
+        .device-name {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #1f5068;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+        .justification-text {
+            font-size: 0.9rem;
+            margin-top: 12px;
+            color: #2c3e4e;
+        }
+        .alert-banner {
+            background: #fff0e0;
+            border-left: 5px solid #e67e22;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin: 16px 0;
+            font-size: 0.85rem;
+        }
+        .info-panel {
+            background: #eef3fa;
+            border-radius: 24px;
+            padding: 14px;
+            font-size: 0.8rem;
+            margin-top: 18px;
+        }
+        hr {
+            margin: 16px 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #cbdde6, transparent);
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 35px;
+            color: #6a8ea0;
+        }
+        @media (max-width: 750px) {
+            .panel-form, .panel-result { padding: 18px; }
+            .device-name { font-size: 1.5rem; }
+            .header h1 { font-size: 1.5rem; }
+        }
+        .pill {
+            background: #cbdde6;
+            border-radius: 40px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+        button {
+            display: none;
+        }
+        select, input, label { cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>🩸 Algoritmo ADIVAS + Acceso Venoso</h1>
+        <div class="badge-norm">📄 Basado en INS + criterios vesicantes | adaptable a normativa argentina Res. 4221</div>
+        <div style="font-size:0.8rem; margin-top:5px;">Actualización automática • Compatible iOS, Android, Windows, Linux</div>
+    </div>
+
+    <div class="grid-2cols">
+        <!-- COLUMNA IZQUIERDA: Parámetros modificables -->
+        <div class="panel-form">
+            <div class="form-group">
+                <label>📅 Duración estimada del tratamiento</label>
+                <select id="duracionSelect">
+                    <option value="<3d">Menos de 3 días</option>
+                    <option value="3-7d" selected>3 a 7 días</option>
+                    <option value="1-2sem">1 a 2 semanas (7-14 días)</option>
+                    <option value="2-4sem">2 a 4 semanas</option>
+                    <option value=">4sem">Más de 4 semanas (largo plazo)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>💊 Tipo de medicación principal</label>
+                <select id="medTipo">
+                    <option value="no_vesicante">✅ No vesicante / No irritante (ej: sueros, paracetamol)</option>
+                    <option value="irritante">⚠️ Irritante (vancomicina, KCl diluido, manitol)</option>
+                    <option value="vesicante">🔥 VESICANTE (quimioterapia, vasopresores, amiodarona, KCl >40mEq)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🧪 Escala ADIVAS (evaluación venosa)</label>
+                <div class="range-row">
+                    <span>👁️ Visibilidad (0-5)</span>
+                    <input type="range" id="visibilidad" min="0" max="5" value="2" step="1">
+                    <span class="range-value" id="visVal">2</span>
+                </div>
+                <div class="range-row">
+                    <span>✋ Palpabilidad (0-5)</span>
+                    <input type="range" id="palpabilidad" min="0" max="5" value="2" step="1">
+                    <span class="range-value" id="palVal">2</span>
+                </div>
+                <div class="range-row">
+                    <span>📏 Calibre venoso (0-5)</span>
+                    <input type="range" id="calibre" min="0" max="5" value="2" step="1">
+                    <span class="range-value" id="calVal">2</span>
+                </div>
+                <div class="range-row">
+                    <span>⚓ Estabilidad / fijación (0-5)</span>
+                    <input type="range" id="estabilidad" min="0" max="5" value="2" step="1">
+                    <span class="range-value" id="estVal">2</span>
+                </div>
+                <div class="adivas-score-card">
+                    <span>📊 Puntuación ADIVAS total</span>
+                    <div class="big-score" id="adivasTotal">0</div>
+                    <div style="font-size: 0.7rem;">≤10 favorable ● >10 vena difícil → favorecer ecografía/central</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>🩺 Condiciones especiales / comorbilidades</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" id="coagulopatia"> Coagulopatía grave</label>
+                    <label><input type="checkbox" id="infeccionSitio"> Infección en sitio de inserción</label>
+                    <label><input type="checkbox" id="trombosisPrevia"> Trombosis previa en miembro</label>
+                    <label><input type="checkbox" id="accesosComplejos"> Accesos complejos / múltiples fracasos</label>
+                </div>
+            </div>
+            <div class="info-panel">
+                <strong>📌 Buenas prácticas rápidas:</strong><br>
+                • Vesicantes → NUNCA en PIVC rutinario. Preferir PICC o CVC.<br>
+                • Línea media: duración 7-28 días, irritantes/no vesicantes.<br>
+                • PICC: >7 días + vesicantes, nutrición parenteral.<br>
+                • Siempre: asepsia máxima, control radiográfico de punta.
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: RESULTADOS EN VIVO -->
+        <div class="panel-result" id="resultLivePanel">
+            <h3 style="font-size: 1.3rem; margin-bottom: 6px;">🎯 Dispositivo recomendado</h3>
+            <div class="device-block" id="deviceBlock">
+                <div class="device-name" id="nombreDispositivo">---</div>
+                <div class="justification-text" id="justificacionTexto">Ajustando parámetros…</div>
+            </div>
+
+            <div id="alertasContainer" class="alert-banner" style="display: none;"></div>
+
+            <div id="recomendacionExtra" class="info-panel">
+                <strong>🧠 Detalle del algoritmo:</strong> basado en duración + vesicantes/irritantes + ADIVAS y factores de riesgo.
+            </div>
+            <hr>
+            <div style="font-size:0.7rem; background:#fcf3e0; border-radius: 20px; padding: 10px;">
+                ⚕️ <strong>Adaptación normativa argentina (Res. 4221):</strong> Se sugiere registro de inserción en HC, consentimiento informado, uso de apósitos transparentes y equipo multidisciplinario. La decisión final clínica siempre con validación médica.
+            </div>
+        </div>
+    </div>
+    <footer>
+        Algoritmo dinámico en tiempo real. Cada cambio actualiza automáticamente la selección del dispositivo venoso periférico, línea media, PICC o CVC.
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // Elementos DOM
+        const duracionSelect = document.getElementById('duracionSelect');
+        const medTipo = document.getElementById('medTipo');
+        const visSlider = document.getElementById('visibilidad');
+        const palSlider = document.getElementById('palpabilidad');
+        const calSlider = document.getElementById('calibre');
+        const estSlider = document.getElementById('estabilidad');
+        const visVal = document.getElementById('visVal');
+        const palVal = document.getElementById('palVal');
+        const calVal = document.getElementById('calVal');
+        const estVal = document.getElementById('estVal');
+        const adivasTotalSpan = document.getElementById('adivasTotal');
+        const coagCheck = document.getElementById('coagulopatia');
+        const infeccionCheck = document.getElementById('infeccionSitio');
+        const trombosisCheck = document.getElementById('trombosisPrevia');
+        const accesosComplejos = document.getElementById('accesosComplejos');
+        
+        const nombreDispositivoSpan = document.getElementById('nombreDispositivo');
+        const justificacionTextoDiv = document.getElementById('justificacionTexto');
+        const alertasContainer = document.getElementById('alertasContainer');
+        const recomendacionExtraDiv = document.getElementById('recomendacionExtra');
+        
+        function updateAdivasValue() {
+            let vis = parseInt(visSlider.value);
+            let pal = parseInt(palSlider.value);
+            let cal = parseInt(calSlider.value);
+            let est = parseInt(estSlider.value);
+            visVal.innerText = vis;
+            palVal.innerText = pal;
+            calVal.innerText = cal;
+            estVal.innerText = est;
+            let total = vis + pal + cal + est;
+            adivasTotalSpan.innerText = total;
+            return total;
+        }
+        
+        function getDuracionDias() {
+            const val = duracionSelect.value;
+            if (val === '<3d') return 2;
+            if (val === '3-7d') return 5;
+            if (val === '1-2sem') return 10;
+            if (val === '2-4sem') return 21;
+            if (val === '>4sem') return 40;
+            return 5;
+        }
+        
+        function recomendar() {
+            // actualizar puntuación ADIVAS
+            const adivas = updateAdivasValue();
+            const duracionRaw = duracionSelect.value;
+            const duracionDias = getDuracionDias();
+            const medicamento = medTipo.value;
+            const coagulopatia = coagCheck.checked;
+            const infeccionActiva = infeccionCheck.checked;
+            const trombosisPreviaFlag = trombosisCheck.checked;
+            const accesosComplejosFlag = accesosComplejos.checked;
+            
+            let dispositivo = "";
+            let justificacion = "";
+            let alertas = [];
+            
+            // definición de duración
+            const duracionCorta = duracionDias <= 7;
+            const duracionMedia = (duracionDias > 7 && duracionDias <= 28);
+            const duracionLarga = duracionDias > 28;
+            
+            // --- 1) Manejo vesicante ---
+            if (medicamento === "vesicante") {
+                // Vesicante: prohíbe PIVC habitual
+                if (duracionCorta) {
+                    if (duracionRaw === '<3d') {
+                        dispositivo = "🔴 CVC (central) de inserción rápida o PICC urgente";
+                        justificacion = "Medicamento VESICANTE + duración <3 días. El riesgo de extravasación es muy alto. Se requiere catéter venoso central o PICC. No usar catéter periférico convencional.";
+                    } else {
+                        dispositivo = "📌 PICC (catéter central de inserción periférica)";
+                        justificacion = "Vesicante + duración entre 3 y 7 días. PICC es la mejor opción: evita punciones centrales directas, permite infusión segura y seguimiento prolongado.";
+                    }
+                } 
+                else if (duracionMedia) {
+                    dispositivo = "✨ PICC (primera elección) o CVC no tunelizado si acceso central inmediato";
+                    justificacion = "Vesicante + duración 1 a 4 semanas. PICC garantiza seguridad contra extravasación. Si no es posible, CVC yugular o subclavio.";
+                }
+                else { // larga duración >28 días
+                    dispositivo = "🩻 CVC tunelizado (Hickman / Puerto) o PICC de larga duración";
+                    justificacion = "Vesicante por más de 4 semanas. Requiere dispositivo venoso central definitivo. Valorar tunelizado para reducir infecciones.";
+                }
+                alertas.push("⚠️ EXTRAVASACIÓN VESICANTE: suspender infusión, aspirar, aplicar antídoto específico. NO continuar por vía periférica.");
+            }
+            
+            // --- 2) IRRITANTE (no vesicante pero riesgoso)---
+            else if (medicamento === "irritante") {
+                if (duracionCorta) {
+                    if (adivas <= 10 && !accesosComplejosFlag) {
+                        dispositivo = "💉 Catéter Venoso Periférico (PIVC) - vena gruesa";
+                        justificacion = "Fármaco irritante + duración corta ≤7 días y ADIVAS favorable. Colocar en vena de buen calibre (cefálica/basílica), vigilar flebitis cada 24h.";
+                    } else {
+                        dispositivo = "📏 Línea Media (Midline)";
+                        justificacion = "Irritante, duración ≤7 días pero con ADIVAS >10 o accesos complejos. Línea media disminuye riesgo de flebitis y evita recambios frecuentes.";
+                    }
+                } 
+                else if (duracionMedia) {
+                    dispositivo = "📐 Línea Media (recomendada) o PICC si requiere múltiples luces";
+                    justificacion = "Irritante para 1-4 semanas. Línea media es excelente para preservar sistema venoso. Si se requiere nutrición o terapia mixta, considerar PICC.";
+                }
+                else { // >4 semanas
+                    dispositivo = "🌟 PICC (Catéter central periférico)";
+                    justificacion = "Tratamiento irritante prolongado >4 semanas → PICC para evitar flebitis recurrente y garantizar accesos seguros.";
+                }
+            }
+            
+            // --- 3) NO VESICANTE (fármaco seguro)---
+            else { // no_vesicante
+                if (duracionCorta) {
+                    if (adivas <= 10 && !accesosComplejosFlag) {
+                        dispositivo = "💉 Catéter Periférico corto (PIVC) 20-22G";
+                        justificacion = "Medicación segura, duración <7 días y acceso favorable. Colocar en antebrazo, retirar si signos de flebitis.";
+                    } else {
+                        dispositivo = "🩹 PIVC ecoguiado o Línea Media según evolución";
+                        justificacion = "No vesicante pero ADIVAS alto o venas complejas. Considerar punción ecoguiada para PIVC o si duración >5 días optar por Línea Media.";
+                    }
+                }
+                else if (duracionMedia) {
+                    dispositivo = "🧬 Línea Media (midline) - duración ideal 7-28 días";
+                    justificacion = "Tratamiento no vesicante de 1 a 4 semanas → Línea Media minimiza recambios, reduce incomodidad y preserva capital venoso.";
+                }
+                else {
+                    dispositivo = "🔹 PICC (primera opción) o CVC según necesidades";
+                    justificacion = "Terapia no vesicante >4 semanas. PICC es costo-efectivo, evita punciones repetidas y facilita analíticas periódicas.";
+                }
+            }
+            
+            // Ajuste por accesos complejos + coagulopatia + infección activa
+            if (accesosComplejosFlag && !dispositivo.includes("Línea Media") && !dispositivo.includes("PICC") && !dispositivo.includes("CVC")) {
+                if (dispositivo.includes("Periférico") || dispositivo.includes("PIVC")) {
+                    dispositivo = "🔍 PIVC ecoguiado + valorar línea media precoz";
+                    justificacion += " Paciente con accesos complejos: usar ecografía para canulación periférica, si requiere más de 5 días considerar línea media.";
+                }
+            }
+            
+            if (coagulopatia && (dispositivo.includes("CVC") || dispositivo.includes("PICC"))) {
+                alertas.push("🩸 Coagulopatía grave: antes de CVC/PICC, valorar corrección con hemoderivados y preferir vía periférica si la terapia lo permite.");
+            }
+            if (infeccionActiva) {
+                alertas.push("⚠️ Infección activa en sitio de inserción: diferir procedimiento en esa zona, elegir otro sitio o resolver infección sistémica.");
+            }
+            if (trombosisPreviaFlag) {
+                alertas.push("🧫 Antecedente de trombosis venosa en el miembro: evitar el mismo lado, realizar ecografía Doppler para evaluar permeabilidad.");
+            }
+            
+            // construir mensaje de justificación refinado
+            let duracionTexto = duracionSelect.options[duracionSelect.selectedIndex]?.text || "";
+            let medicamentoTexto = medTipo.options[medTipo.selectedIndex]?.text.split(')')[0] + ")" || "";
+            let adivasEstado = (adivas > 10) ? "⚠️ ADIVAS elevado (>10): acceso venoso difícil, favorecer ecografía o acceso central." : "✅ ADIVAS ≤10: condiciones venosas favorables para periférico.";
+            
+            let justFinal = `${justificacion}<br><br><strong>📊 Parámetros clave:</strong> Duración: ${duracionTexto} | Fármaco: ${medicamentoTexto}<br>🧮 ADIVAS = ${adivas} (${adivas > 10 ? "complejo" : "favorable"}).<br>${adivasEstado}<br>`;
+            if (accesosComplejosFlag) justFinal += "🔁 Paciente con accesos complejos: se prioriza guía ecográfica.";
+            
+            justificacionTextoDiv.innerHTML = justFinal;
+            nombreDispositivoSpan.innerText = dispositivo;
+            
+            // mostrar alertas si existen
+            if (alertas.length > 0) {
+                alertasContainer.style.display = "block";
+                let alertHtml = `<strong>⚠️ Recomendaciones de seguridad clínica</strong><ul style="margin:8px 0 0 18px;">`;
+                alertas.forEach(a => { alertHtml += `<li>${a}</li>`; });
+                alertHtml += `</ul>`;
+                alertasContainer.innerHTML = alertHtml;
+            } else {
+                alertasContainer.style.display = "none";
+                alertasContainer.innerHTML = "";
+            }
+            
+            // añadir recordatorio específico según dispositivo
+            let extraMsg = "";
+            if (dispositivo.includes("PICC")) extraMsg = "✅ PICC: inserción ecoguiada, confirmar punta en unión cavoatrial con radiografía, apósito transparente, lavado de lúmenes con 10cc SF.";
+            else if (dispositivo.includes("Línea Media")) extraMsg = "✅ Línea media: punta en vena axilar (no central), duración máx 4 semanas, limpiar con clorhexidina cada 7 días.";
+            else if (dispositivo.includes("CVC")) extraMsg = "✅ CVC: técnica de asepsia quirúrgica, control radiográfico postinserción, evitar manipulación innecesaria.";
+            else extraMsg = "✅ PIVC: elegir calibre 20-22G, apósito semipermeable, retirar si flebitis grado ≥2 (escala Jackson).";
+            
+            if (recomendacionExtraDiv) {
+                recomendacionExtraDiv.innerHTML = `<strong>📘 Buenas prácticas para ${dispositivo.split(' ')[0]}</strong><br>${extraMsg}<br><br>🔹 <strong>Directrices argentinas (Res. 4221):</strong> registro obligatorio en historia clínica, consentimiento informado, programa de vigilancia de bacteriemias.`;
+            }
+        }
+        
+        // Eventos en tiempo real: todos los inputs y cambios
+        const allInputs = [
+            duracionSelect, medTipo, visSlider, palSlider, calSlider, estSlider,
+            coagCheck, infeccionCheck, trombosisCheck, accesosComplejos
+        ];
+        function bindEvents() {
+            for (let input of allInputs) {
+                input.addEventListener('input', recomendar);
+                input.addEventListener('change', recomendar);
+            }
+            // sliders adicionales ya cubiertos
+        }
+        
+        // inicializar valores
+        function init() {
+            updateAdivasValue();
+            bindEvents();
+            recomendar();
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
